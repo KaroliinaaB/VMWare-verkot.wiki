@@ -12,10 +12,32 @@ DHCP (Dynamic Host Configuration Protocol) on palvelu ja protokolla määritys s
 
 Nykyisin ei ole tarvetta jakaa verkko- ja koneosaa pisteen kohdalta (8 bitin välein) vaan jakaminen voidaan tehdä vapaasti välillä 2 - 30 bittiä. Tällöin puhutaan ns. CIDR-merkinnästä (Classless Inter Domain Routing) tai luokattomista IP-osoitteista. Maski määritellään verkko-osaan kuuluvien bittien määrän perusteella, virtuaalikoneemme tapauksessa se olisi `192.168.196.128/24`.
 
-Esimerkkejä verkkopeitteistä
+## IP-osoittet ja verkkopeitteet
 
+Esimerkkejä verkkopeitteistä
 | IP-osoite | Perinteinen maski | CIDR- maski | Verkko-osa (net) | Koneosa (host) | Max konemäärä / verkko |
 |---|---|---|---|---|---|
 192.168.169.128 | 255.255.255.0 | 24 | 192.168.196 | 128 | 254
 172.16.184.250 | 255.255.0.0 | 16 | 172.16. | 184.250 | 65534
 10.54.27.144 | 255.0.0.0 | 8 | 10 | 54.27.144 | 16 miljoonaa
+
+
+### Luokalliset ja luokattomat osoitteet
+
+Alunperin verkkopeitettä ei tarvittu, vaan IP-osoitteen ensimmäisestä oktetista voitiin päätellä verkko- ja koneosien välinen raja. Kyseessä ovat ns. luokalliset osoitteet.
+
+* A-luokka 1 - 127 16 miljoonaa konetta / verkko, järjetön määrä yhteen verkkoon
+* B-luokka 128 - 191, 65 tuhatta konetta / verkko, edelleen liian suuri määrä koneita yhteen verkkoon
+* C-luokka 192 - 223, 254 konetta / verkko, useimmille suuriyritykselle liian pieni
+* D-luokka 224 - 239, ryhmälähetysosoitteet (multicast group)
+* E-luokka 240 - 255, kokeilut ja kehitysprojektit (experimental)
+
+> 😺  Ja ymmärsivät aikoinaan varata oman koneen sisäiseen liikenteeseen viimeisen A-luokan. Windows-koneiden reititystaulussa ohjataan kaikki 127-alkuisiin osoitteisiin liikenteen yhteen loopback-osoitteeseen 127.0.0.1 eli vedettiin 16 miljoonaa osoitetaa kankkulankaivoon.
+
+Jos verkko- ja kone osan raja on muodostettu muuten kuin 8 bitin välein, kyseessä on luokaton osoite. Esimerkiksi voimme yhdistää kaksi peräkkäistä C-luokan osoitesarjaa yhdeksi n. 500 koneen verkoksi muuttamalla maskia:
+
+Alkuperäiset C-luokat 192.168.2.0/24 ja 192.168.3.0/24 voidaan yhdistää verkoksi 192.168.2.0/23. Desimaalimaskiksi tulisi tässä tapauksessa 255.255.254.0. Verkoon osoite olisi nyt 192.168.2.0 ja levitysosoite 192.168.3.255. Joissakin ohjelmistoissa ei kuitenkaan voida käyttää osoitteita 192.168.2.255 tai 192.168.3.0, vaikka ne ovat standartin mukaisesti toimivia osoitteita.
+
+Toinen tyypillinen tilanne on minimikokoisen verkon luominen kodin ja operaattoriverkon välille. Siinä on 4 osoitetta: verkon osoite, verkon levitysosoite sekä osoite ADSL-reitittimelle ja sen vastinparille operaattorin päätekeskuksessa. CIDR-maski on `/30` ja desimaalimaski `255.255.255.252`. Todellisuudessa sekä osoite että maski ovat 32-bittisiä binäärilukuja. Maskissa oleva 1-bitti kertoo, että vastaava bitti osoitteesta kuuluu osoitteen verkko-osaan, 0-bitti taas kertoo sen kuuluvan koneosaan.
+
+Esim. `/30` tai `255.255.255.252` maski on todellisuudessa  `11111111111111111111111111111100`. Maskissa ei voi koskaan olla nollia ykkösten välissä, eikä viimeinen bitti voi olla 1.
