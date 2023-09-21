@@ -1,6 +1,7 @@
 # WMWare kehitysympäristönä
 Mahdollistaa ns. puhtaan tietokoneen luomisen projektia varten. VMWare Pro -versiossa on myös mahdollisuus tallentaa virtuaalikoneen (Virtual Machine, VM) tila, jolloin on käytettävissä koko tietokonetta koskeva historiatieto(snapshot), joka vastaa ohjelmakoodin versiohallintaa.
 
+
 ## VMWare-verkot
 Kun tietokoneeseen (host) luodaan uusi virtuaalikone (guest), se liitetään johonkin kolmesta VMWaren vakioverkosta. Oletuksena uusi kone luodaan NAT-verkkoon (Network Address Translation). Siinä virtuaalikoneelle annetaan intranet-osoite. Koulussa se on vakioitu siten, että NAT-verkossa osoitesarjana on `192.168.196.0/24`. Se kannattaa muuttaa samaksi myös kotona, jolloin koulusta tuodut virtuaalikoneet toimivat suoraan kotikoneessa ilman verkkoasetusmuutoksia. Oikea tietokone eli VMWare host käyttää silloin IP-osoitetta `192.168.196.1` ja virtuaalikone eli VMWare guest saa osoitteensa NAT-verkon DHCP-palvelimelta (Dynamic Host Configuration Protocol). Jos se on ensimmäinen VM, se saa osoitteekseen `192.168.196.128`. Kun VM liikennöi internettiin, VMWaren NAT-palvelin vaihtaa sen IP-osoitteen koneen oikean tietokoneen todelliseksi IP-osoitteeksi. NAT-palvelin löytyy osoitteesta `192.168.196.2`. Se toimii samalla  reitittimenä todelliseen lähiverkkoon.
 
@@ -23,6 +24,7 @@ DHCP-palvelin antaa koneille, joilla ei ole kiinteästi määriteltyjä IP-asetu
 
 DHCP-palvelin antaa asetkset aina määräajaksi käyttöön. Kun puolet määräajasta on kulunut, DHCP-asiakas pyytää jatkoaikaa. Jos palvelimen asetuksia ei ole muutettu, se myöntää lisää käyttöaikaa. Jos muutoksia on tehty, asiakas joutuu pyytämään itselleen uudet asetukset.
 
+
 ## IP-osoittet ja verkkopeitteet
 
 Esimerkkejä verkkopeitteistä
@@ -42,6 +44,7 @@ Alunperin verkkopeitettä ei tarvittu, vaan IP-osoitteen ensimmäisestä oktetis
 * C-luokka 192 - 223, 254 konetta / verkko, useimmille suuriyritykselle liian pieni
 * D-luokka 224 - 239, ryhmälähetysosoitteet (multicast group)
 * E-luokka 240 - 255, kokeilut ja kehitysprojektit (experimental)
+
 
 > 😺  Ja ymmärsivät aikoinaan varata oman koneen sisäiseen liikenteeseen viimeisen A-luokan. Windows-koneiden reititystaulussa ohjataan kaikki 127-alkuisiin osoitteisiin liikenteen yhteen loopback-osoitteeseen 127.0.0.1 eli vedettiin 16 miljoonaa osoitetaa kankkulankaivoon.
 
@@ -66,9 +69,11 @@ Yksityiset osoitteet
 ### DNS-palvelin
 Domain Name Services on koko internetin kattava hajautettu tietokanta, josta löytyvät verkkojen ja koneiden nimet ja niitä vastaavat IP-osoitteet. Jokaisella internettiin näkyvällä verkolla pitää olla DNS-palvelin, joka tuntee tämän verkon koneiden nimet ja IP-osoitteet. DNS-palvelimen ei tarvitse olla fyysisesti samassa verkossa, vaan sen voi ostaa palveluna omalta operaattorilta. Yleensä organisaatiot asentavat DNS-palvelimen myös sisäisiin verkkoihinsa, joiden ei haluta näkyvän internettiin. Tähän tarkoitukseen luodaan verkkotyyppi, joka ei sisälly internetin hierarkiaan, esim. `.intra` tai `.local`.
 
+
 #### Domain-nimet
 Internetissä käytetään ns.hierarkisia nimiä, jotka nimeävät yleensä koneen, omistavan organisaation ja verkon tyypin.
-Esim. `www.raseko-fi` DNS nimessä wwww on koneen nimi, raseko on organisaation nimi ja verkon tyyppi on kansallinen (suomalainen) verkko. Nimi voidaan muodostaa myös pidemmäksi esim. `www.europe.bigcompany.com`, jossa organisaatioyksikkö (OU) europe tai lyhyeemmäksi esim. `www.fi`, jossa on vaim organisaatio (www) ja verkon tyyppi.
+Esim. `www.raseko-fi` DNS nimessä wwww on koneen nimi, raseko on organisaation nimi ja verkon tyyppi on kansallinen (suomalainen) verkko. Nimi voidaan muodostaa myös pidemmäksi esim. `www.europe.bigcompany.com`, jossa organisaatioyksikkö (OU) europe tai lyhyeemmäksi esim. `www.fi`, jossa on vain organisaatio (www) ja verkon tyyppi.  Koneet rekisteröidään omaan DNS-palvelimeen osoitetietueina (A-record IPv4:ssä, AAAA-record IPv6:ssa). A-tietue näyttää seuraavalta `postgres1 IN A 192.168.196.10` tietue sijaitsee tietokannassa vyöhykkeessä (zone) `tivi20oa`. Tällä rakenteella voidaan selvittää koneen `postgres.tivi20oa.intra` IP-osoite.
+
 
 ### NAT-palvelin
 NAT-palvelin muuttaa lähiverkon sisällä käytettävät yksityiset IP-osoitteet julkisiksi IP-osoitteiksi silloin. kun lähiverkosta liikennöidään internettiin. Monissa organisaatioissa palvelua käytetään myös omien sisäisten lähiverkkojen välillä liikennöitäessä. 
