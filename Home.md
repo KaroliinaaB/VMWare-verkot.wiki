@@ -2,6 +2,7 @@
 Mahdollistaa ns. puhtaan tietokoneen luomisen projektia varten. VMWare Pro -versiossa on myös mahdollisuus tallentaa virtuaalikoneen (Virtual Machine, VM) tila, jolloin on käytettävissä koko tietokonetta koskeva historiatieto(snapshot), joka vastaa ohjelmakoodin versiohallintaa.
 
 
+
 ## VMWare-verkot
 Kun tietokoneeseen (host) luodaan uusi virtuaalikone (guest), se liitetään johonkin kolmesta VMWaren vakioverkosta. Oletuksena uusi kone luodaan NAT-verkkoon (Network Address Translation). Siinä virtuaalikoneelle annetaan intranet-osoite. Koulussa se on vakioitu siten, että NAT-verkossa osoitesarjana on `192.168.196.0/24`. Se kannattaa muuttaa samaksi myös kotona, jolloin koulusta tuodut virtuaalikoneet toimivat suoraan kotikoneessa ilman verkkoasetusmuutoksia. Oikea tietokone eli VMWare host käyttää silloin IP-osoitetta `192.168.196.1` ja virtuaalikone eli VMWare guest saa osoitteensa NAT-verkon DHCP-palvelimelta (Dynamic Host Configuration Protocol). Jos se on ensimmäinen VM, se saa osoitteekseen `192.168.196.128`. Kun VM liikennöi internettiin, VMWaren NAT-palvelin vaihtaa sen IP-osoitteen koneen oikean tietokoneen todelliseksi IP-osoitteeksi. NAT-palvelin löytyy osoitteesta `192.168.196.2`. Se toimii samalla  reitittimenä todelliseen lähiverkkoon.
 
@@ -25,6 +26,7 @@ DHCP-palvelin antaa koneille, joilla ei ole kiinteästi määriteltyjä IP-asetu
 DHCP-palvelin antaa asetkset aina määräajaksi käyttöön. Kun puolet määräajasta on kulunut, DHCP-asiakas pyytää jatkoaikaa. Jos palvelimen asetuksia ei ole muutettu, se myöntää lisää käyttöaikaa. Jos muutoksia on tehty, asiakas joutuu pyytämään itselleen uudet asetukset.
 
 
+
 ## IP-osoittet ja verkkopeitteet
 
 Esimerkkejä verkkopeitteistä
@@ -33,6 +35,7 @@ Esimerkkejä verkkopeitteistä
 192.168.169.128 | 255.255.255.0 | 24 | 192.168.196 | 128 | 254
 172.16.184.250 | 255.255.0.0 | 16 | 172.16. | 184.250 | 65534
 10.54.27.144 | 255.0.0.0 | 8 | 10 | 54.27.144 | 16 miljoonaa
+
 
 
 ### Luokalliset ja luokattomat osoitteet
@@ -57,6 +60,7 @@ Toinen tyypillinen tilanne on minimikokoisen verkon luominen kodin ja operaattor
 Esim. `/30` tai `255.255.255.252` maski on todellisuudessa  `11111111111111111111111111111100`. Maskissa ei voi koskaan olla nollia ykkösten välissä, eikä viimeinen bitti voi olla 1 (eli pariton, 0 on parillinen).
 
 
+
 ### Yksityiset ja julkiset osoitteet
 Yksityisiä (private, intranet) osoitteita ei omista kukaan vaan kaikki halukkaat voivat käyttää niitä omien sisäisten verkkojensa laitteissa. Tästä syystä niillä ei voi suoraan käydä internet-liikennettä, vaan ne on vaihdettava NAT-palvelussa julkisiksi IP-osoitteiksi (public, internet). Julkiset IP-osoitteet on ostettava ja rekisteröitävä niitä käyttävälle organisaatiolle. Myös yksityishenkilö voi ostaa itselleen osoitteen. Käytännössä yksityishenkilö käyttää oman operaattorinsa julkista IP-osoitetta. Se voi olla muuttumaton (kiinteä, static) tai muuttuva (dynaaminen), jolloin se saadaan operaattorin DHCP-palvelimelta.
 
@@ -66,13 +70,16 @@ Yksityiset osoitteet
 * C-luokat 192.168.0.0/24 - 192.168.255.0/24 (256 kpl à 250 konetta)
 
 
+
 ### DNS-palvelin
 Domain Name Services on koko internetin kattava hajautettu tietokanta, josta löytyvät verkkojen ja koneiden nimet ja niitä vastaavat IP-osoitteet. Jokaisella internettiin näkyvällä verkolla pitää olla DNS-palvelin, joka tuntee tämän verkon koneiden nimet ja IP-osoitteet. DNS-palvelimen ei tarvitse olla fyysisesti samassa verkossa, vaan sen voi ostaa palveluna omalta operaattorilta. Yleensä organisaatiot asentavat DNS-palvelimen myös sisäisiin verkkoihinsa, joiden ei haluta näkyvän internettiin. Tähän tarkoitukseen luodaan verkkotyyppi, joka ei sisälly internetin hierarkiaan, esim. `.intra` tai `.local`.
+
 
 
 #### Domain-nimet
 Internetissä käytetään ns.hierarkisia nimiä, jotka nimeävät yleensä koneen, omistavan organisaation ja verkon tyypin.
 Esim. `www.raseko-fi` DNS nimessä wwww on koneen nimi, raseko on organisaation nimi ja verkon tyyppi on kansallinen (suomalainen) verkko. Nimi voidaan muodostaa myös pidemmäksi esim. `www.europe.bigcompany.com`, jossa organisaatioyksikkö (OU) europe tai lyhyeemmäksi esim. `www.fi`, jossa on vain organisaatio (www) ja verkon tyyppi.  Koneet rekisteröidään omaan DNS-palvelimeen osoitetietueina (A-record IPv4:ssä, AAAA-record IPv6:ssa). A-tietue näyttää seuraavalta `postgres1 IN A 192.168.196.10` tietue sijaitsee tietokannassa vyöhykkeessä (zone) `tivi20oa`. Tällä rakenteella voidaan selvittää koneen `postgres.tivi20oa.intra` IP-osoite.
+
 
 
 ### NAT-palvelin
